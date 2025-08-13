@@ -1,0 +1,84 @@
+I want you to make me a Discord bot in Python using discord.py that lets me and my friends play a co-op murder mystery game together in a single Discord channel.
+
+Core Requirements:
+1. Multiplayer Co-op
+   - All players in the same channel share the same game session.
+   - Any player can type commands and progress the game.
+   - Clues and discoveries are visible to everyone in the channel.
+
+2. Commands:
+   - !startcase <case_name> → Starts the selected mystery case by name.
+   - !listcases → Lists all available cases loaded from a folder of JSON files.
+   - !search <location> → Reveals a clue from that location (if any are left).
+   - !talk <suspect> → Gives suspect's alibi, motive, and behavior.
+   - !evidence → Lists all discovered clues so far.
+   - !accuse <suspect> → Ends the game with a team accusation; bot reveals correct answer.
+   - !help → Lists available commands.
+
+3. Game Data System:
+   - All cases should be stored in separate JSON files inside a /cases folder.
+   - The bot loads all JSON files at startup to know which cases are available.
+   - Each case JSON should follow this structure:
+     {
+       "case_name": "The Last Broadcast",
+       "intro": "Evelyn Sharp collapsed mid-broadcast. Cause: cyanide in her tea...",
+       "suspects": [
+         {
+           "name": "Lucas Ward",
+           "alibi": "In control room",
+           "motive": "Might lose his job",
+           "behavior": "Nervous",
+           "clue": "No poison traces on him."
+         },
+         {
+           "name": "Maya Torres",
+           "alibi": "In archives",
+           "motive": "Fired live on-air by Evelyn",
+           "behavior": "Snappy",
+           "clue": "Fingerprints on mug (from earlier tea delivery)."
+         },
+         {
+           "name": "Daniel Cross",
+           "alibi": "Claimed phone call in office",
+           "motive": "Evelyn threatened to expose illegal deals",
+           "behavior": "Defensive",
+           "clue": "Cologne smell near studio; recorded argument with Evelyn."
+         },
+         {
+           "name": "Rachel Flynn",
+           "alibi": "In basement fixing equipment",
+           "motive": "None obvious",
+           "behavior": "Calm but secretive",
+           "clue": "Locked drawer with cyanide vial."
+         }
+       ],
+       "locations": [
+         {"name": "Studio", "clue": "Mug with cyanide, script with 'Don’t trust him'."},
+         {"name": "Control Room", "clue": "Coffee machine (no poison traces)."},
+         {"name": "Archives", "clue": "Tape labeled 'Evidence' (argument between Evelyn & Daniel)."},
+         {"name": "Basement", "clue": "Locked drawer (contains cyanide vial)."},
+         {"name": "Owner's Office", "clue": "Phone records (no calls during broadcast)."}
+       ],
+       "killer": "Daniel Cross",
+       "solution": "Slipped in before show, poisoned tea, left quietly. Motive: stop Evelyn from revealing illegal business deals."
+     }
+
+4. Game Flow:
+   - Bot sends intro when !startcase <case_name> is used.
+   - Players use !search or !talk to gather clues in any order.
+   - Once all clues are found or players decide, they can use !accuse.
+   - Bot checks accusation:
+       * If correct → congratulates team & explains the case.
+       * If wrong → reveals real killer & explains.
+   - Game should reset after completion so it can be replayed.
+
+5. Style:
+   - Use Discord embeds for nice formatting.
+   - Keep clues hidden until discovered by search/talk commands.
+   - Allow multiple players to interact at the same time without breaking the game state.
+
+6. Code Setup:
+   - Make it easy for me to add more cases by dropping new JSON files into the /cases folder.
+   - Include clear instructions in comments on how to run the bot and add more mysteries.
+
+Please now write the full working Python code for this bot with all these features, including loading cases from the /cases folder.
