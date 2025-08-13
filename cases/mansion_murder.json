@@ -1,0 +1,62 @@
+{
+  "case_name": "Mansion Murder",
+  "intro": "🏚️ **The Blackwood Mansion Mystery** 🏚️\n\nLord Reginald Blackwood, the wealthy estate owner, was found dead in his locked study during his annual dinner party. A knife wound to the back suggests murder, but the study was locked from the inside.\n\nFour guests had means and opportunity. The storm outside trapped everyone in the mansion until morning.\n\n*A classic locked-room mystery awaits...*",
+  "suspects": [
+    {
+      "name": "Victoria Sterling",
+      "alibi": "Claims she was in the library reading by the fireplace",
+      "motive": "Reginald threatened to expose her art forgery business to the authorities",
+      "behavior": "Sophisticated but visibly shaken, keeps glancing toward the study door",
+      "clue": "Paint stains on her dress match the colors of a forged painting found in her room"
+    },
+    {
+      "name": "Dr. Marcus Webb",
+      "alibi": "Says he was in the conservatory smoking and enjoying the storm view",
+      "motive": "Reginald discovered he'd been selling illegal medical prescriptions",
+      "behavior": "Clinically calm, almost too controlled given the circumstances",
+      "clue": "His medical bag contains a syringe with traces of a paralytic drug"
+    },
+    {
+      "name": "James Hartwell",
+      "alibi": "Claims he was in the wine cellar selecting bottles for dinner",
+      "motive": "As Reginald's business partner, he stood to inherit everything if Reginald died",
+      "behavior": "Nervous and fidgety, keeps making excuses to leave conversations",
+      "clue": "His shoes have fresh mud despite claiming to stay indoors all evening"
+    },
+    {
+      "name": "Eleanor Vance",
+      "alibi": "Says she was in the guest bedroom writing letters",
+      "motive": "Reginald was her estranged brother who cut her out of the family fortune years ago",
+      "behavior": "Cold and emotionless, shows no grief over her brother's death",
+      "clue": "A secret passage blueprint found in her luggage shows a hidden entrance to the study"
+    }
+  ],
+  "locations": [
+    {
+      "name": "Study",
+      "clue": "The room is locked from inside, but a small window is slightly open. Reginald's desk has a half-written will leaving everything to charity."
+    },
+    {
+      "name": "Library",
+      "clue": "A book about locksmithing is open on the table, with a page about master keys bookmarked."
+    },
+    {
+      "name": "Conservatory",
+      "clue": "Fresh cigarette ash and a whiskey glass. The door to the garden is unlocked despite the storm."
+    },
+    {
+      "name": "Wine Cellar",
+      "clue": "Several bottles are missing from the rack, but muddy footprints lead to a hidden passage entrance."
+    },
+    {
+      "name": "Guest Bedroom",
+      "clue": "Writing materials are scattered on the desk, but the ink is still wet on an unfinished letter dated tomorrow."
+    },
+    {
+      "name": "Secret Passage",
+      "clue": "A narrow tunnel connects the cellar to the study wall. Fresh scratches on the study-side panel suggest recent use."
+    }
+  ],
+  "killer": "Eleanor Vance",
+  "solution": "Eleanor Vance used the secret passage that she discovered in old family documents to enter the locked study. She paralyzed Reginald with a drug (stolen from Dr. Webb's bag), then stabbed him and escaped back through the passage, sealing it behind her. She had discovered the passage years ago but kept it secret. Her motive was revenge for being disinherited and the fear that Reginald's new will would give everything to charity instead of family. The muddy footprints in the cellar and the blueprint in her possession are key evidence."
+}

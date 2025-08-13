@@ -1,0 +1,58 @@
+{
+  "case_name": "The Last Broadcast",
+  "intro": "📻 **The Last Broadcast Mystery** 📻\n\nEvelyn Sharp, the renowned radio host of 'Morning Truth,' collapsed mid-broadcast this morning. The cause: cyanide poisoning in her tea. Her final words were cut short, leaving listeners in shock.\n\nThe radio station is in chaos. Four people had access to the studio during the broadcast. One of them is a killer.\n\n*Time to investigate...*",
+  "suspects": [
+    {
+      "name": "Lucas Ward",
+      "alibi": "Claims he was in the control room monitoring the broadcast",
+      "motive": "Evelyn discovered he'd been embezzling advertising revenue and threatened to fire him",
+      "behavior": "Extremely nervous, sweating profusely, keeps checking his watch",
+      "clue": "His hands and clothes show no traces of cyanide residue"
+    },
+    {
+      "name": "Maya Torres",
+      "alibi": "Says she was in the archives organizing old show recordings",
+      "motive": "Evelyn fired her live on-air last month for a minor mistake, humiliating her publicly",
+      "behavior": "Snappy and defensive, clearly still angry about the public firing",
+      "clue": "Her fingerprints are on Evelyn's mug, but she delivered tea to Evelyn earlier that morning"
+    },
+    {
+      "name": "Daniel Cross",
+      "alibi": "Claims he was in his office taking an important phone call",
+      "motive": "Evelyn had evidence of his illegal business dealings and threatened to expose them on-air",
+      "behavior": "Overly defensive and aggressive when questioned about his whereabouts",
+      "clue": "Strong cologne scent detected near the studio door; security footage shows him arguing with Evelyn yesterday"
+    },
+    {
+      "name": "Rachel Flynn",
+      "alibi": "Says she was in the basement fixing technical equipment",
+      "motive": "No obvious motive - seemed to have a good relationship with Evelyn",
+      "behavior": "Unusually calm and collected for someone who just witnessed a death, somewhat secretive",
+      "clue": "A locked drawer in her desk contains an empty cyanide vial with her fingerprints"
+    }
+  ],
+  "locations": [
+    {
+      "name": "Studio",
+      "clue": "Evelyn's mug contains cyanide residue. A crumpled script page has 'DON'T TRUST HIM' scrawled in Evelyn's handwriting."
+    },
+    {
+      "name": "Control Room",
+      "clue": "Coffee machine and equipment appear normal. No signs of poison or suspicious activity."
+    },
+    {
+      "name": "Archives",
+      "clue": "A cassette tape labeled 'EVIDENCE' contains a recorded argument between Evelyn and Daniel about illegal contracts."
+    },
+    {
+      "name": "Basement",
+      "clue": "Technical equipment is functioning normally, but a locked storage cabinet contains chemistry equipment and poison containers."
+    },
+    {
+      "name": "Owner's Office",
+      "clue": "Phone records show no incoming or outgoing calls during the broadcast time window. Daniel lied about his phone call alibi."
+    }
+  ],
+  "killer": "Daniel Cross",
+  "solution": "Daniel Cross poisoned Evelyn's tea before the broadcast began. He knew about her morning routine and slipped into the studio early to add cyanide to her tea. His motive was to prevent her from exposing his illegal business dealings on her popular radio show. The evidence against him includes: his false alibi about the phone call, his presence near the studio (cologne scent), and the recorded argument about his illegal activities. He had the strongest motive and the means to carry out the murder."
+}
