@@ -23,7 +23,9 @@ class GameManager:
             'searched_locations': set(),
             'interviewed_suspects': set(),
             'clues_found': {},
-            'suspect_info': {}
+            'suspect_info': {},
+            'players': set(),  # Set of player IDs who joined the game
+            'game_started': False  # Whether the investigation has started
         }
         return True
     
@@ -32,10 +34,80 @@ class GameManager:
         if channel_id in self.active_games:
             del self.active_games[channel_id]
     
-    def search_location(self, channel_id, location_name):
+    def add_player(self, channel_id, user_id):
+        """Add a player to the game"""
+        if not self.is_game_active(channel_id):
+            return False
+        
+        game_state = self.active_games[channel_id]
+        if game_state['game_started']:
+            return False  # Can't join after game started
+        
+        game_state['players'].add(user_id)
+        return True
+    
+    def is_player(self, channel_id, user_id):
+        """Check if user is a player in the game"""
+        if not self.is_game_active(channel_id):
+            return False
+        
+        game_state = self.active_games[channel_id]
+        return user_id in game_state['players']
+    
+    def start_investigation(self, channel_id):
+        """Start the investigation phase"""
+        if not self.is_game_active(channel_id):
+            return False
+        
+        game_state = self.active_games[channel_id]
+        if len(game_state['players']) == 0:
+            return False  # Need at least one player
+        
+        game_state['game_started'] = True
+        return True
+    
+    def get_available_locations(self, channel_id):
+        """Get list of available locations to search"""
+        if not self.is_game_active(channel_id):
+            return []
+        
+        game_state = self.active_games[channel_id]
+        case_data = game_state['case_data']
+        
+        return [loc['name'] for loc in case_data['locations']]
+    
+    def get_available_suspects(self, channel_id):
+        """Get list of available suspects to interview"""
+        if not self.is_game_active(channel_id):
+            return []
+        
+        game_state = self.active_games[channel_id]
+        case_data = game_state['case_data']
+        
+        return [suspect['name'] for suspect in case_data['suspects']]
+    
+    def get_players(self, channel_id):
+        """Get list of players in the game"""
+        if not self.is_game_active(channel_id):
+            return []
+        
+        game_state = self.active_games[channel_id]
+        return list(game_state['players'])
+    
+    def search_location(self, channel_id, location_name, user_id):
         """Search a location for clues"""
         if not self.is_game_active(channel_id):
             return {'status': 'no_game'}
+        
+        game_state = self.active_games[channel_id]
+        
+        # Check if user is a player
+        if user_id not in game_state['players']:
+            return {'status': 'not_player'}
+        
+        # Check if game has started
+        if not game_state['game_started']:
+            return {'status': 'not_started'}
         
         game_state = self.active_games[channel_id]
         case_data = game_state['case_data']
@@ -67,10 +139,20 @@ class GameManager:
             'clue': location_data['clue']
         }
     
-    def interview_suspect(self, channel_id, suspect_name):
+    def interview_suspect(self, channel_id, suspect_name, user_id):
         """Interview a suspect"""
         if not self.is_game_active(channel_id):
             return {'status': 'no_game'}
+        
+        game_state = self.active_games[channel_id]
+        
+        # Check if user is a player
+        if user_id not in game_state['players']:
+            return {'status': 'not_player'}
+        
+        # Check if game has started
+        if not game_state['game_started']:
+            return {'status': 'not_started'}
         
         game_state = self.active_games[channel_id]
         case_data = game_state['case_data']
@@ -116,10 +198,20 @@ class GameManager:
             'suspects_interviewed': game_state['suspect_info']
         }
     
-    def make_accusation(self, channel_id, accused_suspect):
+    def make_accusation(self, channel_id, accused_suspect, user_id):
         """Make final accusation and end the game"""
         if not self.is_game_active(channel_id):
             return {'status': 'no_game'}
+        
+        game_state = self.active_games[channel_id]
+        
+        # Check if user is a player
+        if user_id not in game_state['players']:
+            return {'status': 'not_player'}
+        
+        # Check if game has started
+        if not game_state['game_started']:
+            return {'status': 'not_started'}
         
         game_state = self.active_games[channel_id]
         case_data = game_state['case_data']
@@ -139,7 +231,8 @@ class GameManager:
         
         # Check if accusation is correct
         correct_killer = case_data['killer']
-        is_correct = actual_accused_name.lower() == correct_killer.lower() if correct_killer else False
+        is_correct = (actual_accused_name and correct_killer and 
+                     actual_accused_name.lower() == correct_killer.lower())
         
         # End the game
         self.end_game(channel_id)
