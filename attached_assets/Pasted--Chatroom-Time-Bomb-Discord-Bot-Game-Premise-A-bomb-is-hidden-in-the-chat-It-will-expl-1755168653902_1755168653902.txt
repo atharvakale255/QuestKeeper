@@ -1,0 +1,105 @@
+💣 Chatroom Time Bomb – Discord Bot Game
+
+Premise
+
+A “bomb” is hidden in the chat.
+It will explode unless a specific secret keyword is said naturally during conversation before the timer runs out.
+Only one player knows the keyword, and they must sneak it in without being too obvious — because if people guess they’re the defuser, they lose.
+
+
+---
+
+🎮 Gameplay Flow
+
+1. Setup
+
+Bot picks 1 defuser at random.
+
+Bot picks a random keyword from a word list (e.g., “banana”, “elevator”, “penguin”).
+
+Defuser gets a DM:
+
+> "You are the Defuser. The secret word is banana. Say it naturally before the bomb goes off, but don’t be obvious — if people guess you, you lose."
+
+
+
+Bomb timer is set (e.g., 30 messages or 2 minutes).
+
+
+
+---
+
+2. Chat Phase
+
+Everyone talks in the channel as normal.
+
+Defuser’s job: find a way to drop the keyword into conversation so it doesn’t look suspicious.
+
+Bot counts down in public:
+
+> Bomb explodes in 20 messages…
+Bomb explodes in 10 messages…
+
+
+
+
+
+---
+
+3. Guess Phase
+
+At any time, someone can type !sus @username to accuse someone of being the defuser.
+
+If majority votes agree →
+
+If they guessed right → Bomb explodes → Villagers win.
+
+If they guessed wrong → Bomb defused instantly → Defuser wins.
+
+
+
+
+---
+
+4. Win Conditions
+
+Defuser wins if:
+
+They say the keyword before timer runs out without being correctly accused.
+
+
+Villagers win if:
+
+They correctly accuse the defuser before the keyword is said.
+
+Or the timer runs out and the keyword wasn’t said.
+
+
+
+
+---
+
+⚡ Optional Chaos Modes
+
+1. Multiple Defusers – Two people know the word, but only one is real; the other is a “fake defuser” trying to mislead the group.
+
+
+2. Banned Words – Defuser has a list of 3 “banned words” they can’t say while trying to say the keyword.
+
+
+3. Chain Bomb – If bomb is defused, another bomb immediately starts with a new defuser.
+
+
+
+
+---
+
+🛠 Bot Commands
+
+!startbomb [time/messages] → Starts the game.
+
+!sus @user → Accuse someone.
+
+!vote yes/no → Vote during accusation.
+
+!status → Shows bomb countdown and accusations.
