@@ -34,6 +34,8 @@ Preferred communication style: Simple, everyday language.
 
 ### Core Game Mechanics
 - **Cooperative Gameplay**: Shared game state across all channel participants
+- **Player Management System**: Join-based participation with IGN tracking
+- **Case Owner Controls**: Only case starter can begin investigation to prevent griefing
 - **Location-based Investigation**: Players search predefined locations for clues
 - **Suspect Interview System**: Reveals alibis, motives, and behavioral clues
 - **Evidence Tracking**: Cumulative clue discovery and organization

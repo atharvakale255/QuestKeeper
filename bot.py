@@ -109,7 +109,7 @@ async def start_case(ctx, *, case_name=None):
     
     # Start the game for this channel
     channel_id = ctx.channel.id
-    success = game_manager.start_game(channel_id, case_name, case_loader.cases[case_name])
+    success = game_manager.start_game(channel_id, case_name, case_loader.cases[case_name], ctx.author.id)
     
     if not success:
         embed = discord.Embed(
@@ -176,7 +176,7 @@ async def join_game(ctx):
         await ctx.send(embed=embed)
         return
     
-    success = game_manager.add_player(channel_id, user_id)
+    success = game_manager.add_player(channel_id, user_id, ctx.author.display_name)
     if not success:
         embed = discord.Embed(
             title="❌ Can't Join",
@@ -186,7 +186,7 @@ async def join_game(ctx):
         await ctx.send(embed=embed)
         return
     
-    players = game_manager.get_players(channel_id)
+    joined_players = game_manager.get_joined_players(channel_id)
     embed = discord.Embed(
         title="✅ Detective Joined!",
         description=f"{ctx.author.display_name} joined the investigation team!",
@@ -194,7 +194,7 @@ async def join_game(ctx):
     )
     embed.add_field(
         name="👥 Current Detectives",
-        value=f"{len(players)} detective(s) ready",
+        value=", ".join(joined_players) if joined_players else "No detectives yet",
         inline=False
     )
     embed.add_field(
@@ -228,11 +228,36 @@ async def begin_investigation(ctx):
         await ctx.send(embed=embed)
         return
     
-    success = game_manager.start_investigation(channel_id)
-    if not success:
+    result = game_manager.start_investigation(channel_id, user_id)
+    
+    if result['status'] == 'no_game':
         embed = discord.Embed(
-            title="❌ Can't Start",
-            description="Investigation already started or no detectives joined!",
+            title="❌ No Active Case",
+            description="No case is currently set up in this channel.\nUse `=startcase <case_name>` to begin!",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+        return
+    elif result['status'] == 'not_starter':
+        embed = discord.Embed(
+            title="❌ Not Case Owner",
+            description="Only the person who started the case can begin the investigation!",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+        return
+    elif result['status'] == 'already_started':
+        embed = discord.Embed(
+            title="⚠️ Already Started",
+            description="The investigation has already begun! Use investigation commands to continue.",
+            color=0xFFA500
+        )
+        await ctx.send(embed=embed)
+        return
+    elif result['status'] == 'no_players':
+        embed = discord.Embed(
+            title="❌ No Detectives",
+            description="At least one detective must join before starting!\nUse `=join` to join the investigation.",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
@@ -242,10 +267,11 @@ async def begin_investigation(ctx):
     case_data = game_manager.active_games[channel_id]['case_data']
     suspects = game_manager.get_available_suspects(channel_id)
     locations = game_manager.get_available_locations(channel_id)
+    joined_players = game_manager.get_joined_players(channel_id)
     
     embed = discord.Embed(
         title="🔍 Investigation Started!",
-        description="The investigation is now underway. Good luck, detectives!",
+        description=f"The investigation is now underway. Good luck, detectives!\n\n**Active Detectives:** {', '.join(joined_players)}",
         color=0x00FF00
     )
     
