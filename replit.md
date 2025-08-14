@@ -1,8 +1,12 @@
-# Discord Murder Mystery Bot
+# Multi-Game Discord Bot
 
 ## Overview
 
-This is a cooperative Discord bot that enables groups of friends to solve murder mysteries together in Discord channels. The bot loads mystery cases from JSON files and provides an interactive investigation experience where all players in a channel share the same game session. Players can search locations, interview suspects, gather evidence, and make team accusations to solve cases collaboratively.
+This is a Discord bot that hosts two interactive games: cooperative murder mysteries and social deduction time bomb games. The bot enables groups of friends to play together in Discord channels with shared game sessions and rich interactive experiences.
+
+### Game Types
+1. **Murder Mystery**: Cooperative investigation game where players solve cases by searching locations, interviewing suspects, and gathering evidence
+2. **Time Bomb**: Social deduction game where one player must say a secret word naturally while others try to identify and vote them out
 
 ## User Preferences
 
@@ -32,7 +36,7 @@ Preferred communication style: Simple, everyday language.
 - Hot-loading of cases at bot startup
 - Standardized case structure with suspects, locations, clues, and solutions
 
-### Core Game Mechanics
+### Murder Mystery Game Mechanics
 - **Cooperative Gameplay**: Shared game state across all channel participants
 - **Player Management System**: Join-based participation with IGN tracking
 - **Case Owner Controls**: Only case starter can begin investigation to prevent griefing
@@ -40,6 +44,14 @@ Preferred communication style: Simple, everyday language.
 - **Suspect Interview System**: Reveals alibis, motives, and behavioral clues
 - **Evidence Tracking**: Cumulative clue discovery and organization
 - **Team Accusation System**: Collaborative solving with win/lose resolution
+
+### Time Bomb Game Mechanics
+- **Social Deduction**: One random player becomes the defuser with a secret keyword
+- **Timer Systems**: Message-based (countdown by messages) or time-based (real minutes)
+- **Steganography Challenge**: Defuser must say keyword naturally without being obvious
+- **Voting System**: Majority vote determines accusation outcomes
+- **Real-time Processing**: Bot monitors all messages for keyword detection
+- **Automatic Game Resolution**: Multiple win conditions and timer expiration handling
 
 ### JSON Case Structure
 Cases follow a standardized schema with:
