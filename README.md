@@ -43,20 +43,20 @@ The bot will automatically:
 
 Once your bot is running and added to your Discord server, use these commands:
 
-- `!help` - Display all available commands and how to play
-- `!listcases` - Show all available murder mystery cases
-- `!startcase <case_name>` - Start investigating a specific case
-- `!search <location>` - Search a location for clues
-- `!talk <suspect>` - Interview a suspect to gather information
-- `!evidence` - Review all clues and evidence discovered so far
-- `!accuse <suspect>` - Make your final accusation and end the game
+- `=help` - Display all available commands and how to play
+- `=listcases` - Show all available murder mystery cases
+- `=startcase <case_name>` - Start investigating a specific case
+- `=search <location>` - Search a location for clues
+- `=talk <suspect>` - Interview a suspect to gather information
+- `=evidence` - Review all clues and evidence discovered so far
+- `=accuse <suspect>` - Make your final accusation and end the game
 
 ## How to Play
 
-1. **Start a Case**: Use `!startcase The Last Broadcast` to begin
-2. **Investigate**: Use `!search Studio` or `!talk Lucas Ward` to gather clues
+1. **Start a Case**: Use `=startcase The Last Broadcast` to begin
+2. **Investigate**: Use `=search Studio` or `=talk Lucas Ward` to gather clues
 3. **Work Together**: All players in the channel share the same game session
-4. **Solve the Mystery**: When ready, use `!accuse Daniel Cross` with your team's final answer
+4. **Solve the Mystery**: When ready, use `=accuse Daniel Cross` with your team's final answer
 5. **Learn the Truth**: The bot reveals if you're correct and explains the solution
 
 ## Adding New Cases
