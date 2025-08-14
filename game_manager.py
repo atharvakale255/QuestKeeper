@@ -11,7 +11,7 @@ class GameManager:
         """Check if a game is currently active in the given channel"""
         return channel_id in self.active_games
     
-    def start_game(self, channel_id, case_name, case_data):
+    def start_game(self, channel_id, case_name, case_data, starter_user_id):
         """Start a new game in the specified channel"""
         if self.is_game_active(channel_id):
             return False  # Game already active
@@ -25,7 +25,9 @@ class GameManager:
             'clues_found': {},
             'suspect_info': {},
             'players': set(),  # Set of player IDs who joined the game
-            'game_started': False  # Whether the investigation has started
+            'player_names': {},  # Map of player ID to display name
+            'game_started': False,  # Whether the investigation has started
+            'case_starter': starter_user_id  # User ID of who started the case
         }
         return True
     
@@ -34,7 +36,7 @@ class GameManager:
         if channel_id in self.active_games:
             del self.active_games[channel_id]
     
-    def add_player(self, channel_id, user_id):
+    def add_player(self, channel_id, user_id, display_name):
         """Add a player to the game"""
         if not self.is_game_active(channel_id):
             return False
@@ -44,6 +46,7 @@ class GameManager:
             return False  # Can't join after game started
         
         game_state['players'].add(user_id)
+        game_state['player_names'][user_id] = display_name
         return True
     
     def is_player(self, channel_id, user_id):
@@ -54,17 +57,35 @@ class GameManager:
         game_state = self.active_games[channel_id]
         return user_id in game_state['players']
     
-    def start_investigation(self, channel_id):
-        """Start the investigation phase"""
+    def start_investigation(self, channel_id, user_id):
+        """Start the investigation phase - only case starter can begin"""
         if not self.is_game_active(channel_id):
-            return False
+            return {'status': 'no_game'}
         
         game_state = self.active_games[channel_id]
+        
+        # Check if user is the case starter
+        if game_state['case_starter'] != user_id:
+            return {'status': 'not_starter'}
+        
+        # Check if investigation already started
+        if game_state['game_started']:
+            return {'status': 'already_started'}
+        
+        # Need at least one player
         if len(game_state['players']) == 0:
-            return False  # Need at least one player
+            return {'status': 'no_players'}
         
         game_state['game_started'] = True
-        return True
+        return {'status': 'success'}
+    
+    def get_joined_players(self, channel_id):
+        """Get list of joined player names"""
+        if not self.is_game_active(channel_id):
+            return []
+        
+        game_state = self.active_games[channel_id]
+        return list(game_state['player_names'].values())
     
     def get_available_locations(self, channel_id):
         """Get list of available locations to search"""
