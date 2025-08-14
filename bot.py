@@ -37,6 +37,8 @@ async def help_command(ctx):
         value="""
         `=listcases` - Show all available cases
         `=startcase <case_name>` - Start a mystery case
+        `=join` - Join the current case as a detective
+        `=begin` - Start the investigation (after players join)
         `=search <location>` - Search a location for clues
         `=talk <suspect>` - Interview a suspect
         `=evidence` - View all discovered evidence
@@ -47,7 +49,7 @@ async def help_command(ctx):
     
     embed.add_field(
         name="How to Play",
-        value="🔸 Start a case with `=startcase`\n🔸 Gather clues by searching locations\n🔸 Interview suspects for information\n🔸 Work together to solve the mystery\n🔸 Make your accusation when ready!",
+        value="🔸 Start a case with `=startcase`\n🔸 Join the case with `=join`\n🔸 Begin investigating with `=begin`\n🔸 Search locations and talk to suspects\n🔸 Work together to solve the mystery!",
         inline=False
     )
     
@@ -125,25 +127,154 @@ async def start_case(ctx, *, case_name=None):
         color=0x8B0000
     )
     
+    # Show available suspects
+    suspects = [suspect['name'] for suspect in case_data['suspects']]
     embed.add_field(
-        name="🎯 Your Mission",
-        value="Work together to solve this mystery!\nSearch locations, interview suspects, and gather evidence.",
+        name="👥 Suspects",
+        value=", ".join(suspects),
+        inline=False
+    )
+    
+    # Show available locations
+    locations = [location['name'] for location in case_data['locations']]
+    embed.add_field(
+        name="📍 Locations to Investigate",
+        value=", ".join(locations),
+        inline=False
+    )
+    
+    embed.add_field(
+        name="🎯 Next Steps",
+        value="Use `=join` to join as a detective, then `=begin` to start investigating!",
+        inline=False
+    )
+    
+    embed.set_footer(text="Waiting for detectives to join...")
+    await ctx.send(embed=embed)
+
+@bot.command(name='join')
+async def join_game(ctx):
+    """Join the current mystery case as a detective"""
+    channel_id = ctx.channel.id
+    user_id = ctx.author.id
+    
+    if not game_manager.is_game_active(channel_id):
+        embed = discord.Embed(
+            title="❌ No Active Case",
+            description="No case is currently set up in this channel.\nUse `=startcase <case_name>` to begin!",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+        return
+    
+    if game_manager.is_player(channel_id, user_id):
+        embed = discord.Embed(
+            title="⚠️ Already Joined",
+            description=f"{ctx.author.display_name}, you're already part of this investigation!",
+            color=0xFFA500
+        )
+        await ctx.send(embed=embed)
+        return
+    
+    success = game_manager.add_player(channel_id, user_id)
+    if not success:
+        embed = discord.Embed(
+            title="❌ Can't Join",
+            description="The investigation has already started. You can't join mid-case!",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+        return
+    
+    players = game_manager.get_players(channel_id)
+    embed = discord.Embed(
+        title="✅ Detective Joined!",
+        description=f"{ctx.author.display_name} joined the investigation team!",
+        color=0x00FF00
+    )
+    embed.add_field(
+        name="👥 Current Detectives",
+        value=f"{len(players)} detective(s) ready",
+        inline=False
+    )
+    embed.add_field(
+        name="🚀 Ready to Start?",
+        value="Use `=begin` to start investigating when everyone has joined!",
+        inline=False
+    )
+    await ctx.send(embed=embed)
+
+@bot.command(name='begin')
+async def begin_investigation(ctx):
+    """Start the investigation phase"""
+    channel_id = ctx.channel.id
+    user_id = ctx.author.id
+    
+    if not game_manager.is_game_active(channel_id):
+        embed = discord.Embed(
+            title="❌ No Active Case",
+            description="No case is currently set up in this channel.\nUse `=startcase <case_name>` to begin!",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+        return
+    
+    if not game_manager.is_player(channel_id, user_id):
+        embed = discord.Embed(
+            title="❌ Not a Detective",
+            description="Only detectives who joined with `=join` can start the investigation!",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+        return
+    
+    success = game_manager.start_investigation(channel_id)
+    if not success:
+        embed = discord.Embed(
+            title="❌ Can't Start",
+            description="Investigation already started or no detectives joined!",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+        return
+    
+    # Get case info and show available options
+    case_data = game_manager.active_games[channel_id]['case_data']
+    suspects = game_manager.get_available_suspects(channel_id)
+    locations = game_manager.get_available_locations(channel_id)
+    
+    embed = discord.Embed(
+        title="🔍 Investigation Started!",
+        description="The investigation is now underway. Good luck, detectives!",
+        color=0x00FF00
+    )
+    
+    embed.add_field(
+        name="👥 Suspects to Interview",
+        value=", ".join(suspects),
+        inline=False
+    )
+    
+    embed.add_field(
+        name="📍 Locations to Search",
+        value=", ".join(locations),
         inline=False
     )
     
     embed.add_field(
         name="🔍 Available Commands",
-        value="`=search <location>` - Search for clues\n`=talk <suspect>` - Interview suspects\n`=evidence` - Review findings\n`=accuse <suspect>` - Make accusation",
+        value="`=search <location>` - Search for clues\n`=talk <suspect>` - Interview suspects\n`=evidence` - Review findings\n`=accuse <suspect>` - Make final accusation",
         inline=False
     )
     
-    embed.set_footer(text="Good luck, detectives! 🕵️‍♂️")
+    embed.set_footer(text="Work together to solve the mystery!")
     await ctx.send(embed=embed)
 
 @bot.command(name='search')
 async def search_location(ctx, *, location=None):
     """Search a location for clues"""
     channel_id = ctx.channel.id
+    user_id = ctx.author.id
     
     if not game_manager.is_game_active(channel_id):
         embed = discord.Embed(
@@ -155,22 +286,55 @@ async def search_location(ctx, *, location=None):
         return
     
     if not location:
+        available_locations = game_manager.get_available_locations(channel_id)
         embed = discord.Embed(
             title="❌ Missing Location",
-            description="Please specify which location to search.\nExample: `=search studio`",
+            description="Please specify which location to search.",
             color=0xFF0000
         )
+        if available_locations:
+            embed.add_field(
+                name="📍 Available Locations",
+                value=", ".join(available_locations),
+                inline=False
+            )
+            embed.add_field(
+                name="Example",
+                value=f"`=search {available_locations[0]}`",
+                inline=False
+            )
         await ctx.send(embed=embed)
         return
     
-    result = game_manager.search_location(channel_id, location)
+    result = game_manager.search_location(channel_id, location, user_id)
     
-    if result['status'] == 'not_found':
+    if result['status'] == 'not_player':
+        embed = discord.Embed(
+            title="❌ Not a Detective",
+            description="Only detectives who joined with `=join` can search locations!",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+    elif result['status'] == 'not_started':
+        embed = discord.Embed(
+            title="❌ Investigation Not Started",
+            description="The investigation hasn't started yet! Use `=begin` to start.",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+    elif result['status'] == 'not_found':
+        available_locations = game_manager.get_available_locations(channel_id)
         embed = discord.Embed(
             title="❌ Location Not Found",
             description=f"'{location}' is not a valid location in this case.",
             color=0xFF0000
         )
+        if available_locations:
+            embed.add_field(
+                name="📍 Available Locations",
+                value=", ".join(available_locations),
+                inline=False
+            )
         await ctx.send(embed=embed)
     elif result['status'] == 'already_searched':
         embed = discord.Embed(
@@ -197,6 +361,7 @@ async def search_location(ctx, *, location=None):
 async def talk_to_suspect(ctx, *, suspect=None):
     """Interview a suspect"""
     channel_id = ctx.channel.id
+    user_id = ctx.author.id
     
     if not game_manager.is_game_active(channel_id):
         embed = discord.Embed(
@@ -208,22 +373,55 @@ async def talk_to_suspect(ctx, *, suspect=None):
         return
     
     if not suspect:
+        available_suspects = game_manager.get_available_suspects(channel_id)
         embed = discord.Embed(
             title="❌ Missing Suspect Name",
-            description="Please specify which suspect to interview.\nExample: `=talk Lucas Ward`",
+            description="Please specify which suspect to interview.",
             color=0xFF0000
         )
+        if available_suspects:
+            embed.add_field(
+                name="👥 Available Suspects",
+                value=", ".join(available_suspects),
+                inline=False
+            )
+            embed.add_field(
+                name="Example",
+                value=f"`=talk {available_suspects[0]}`",
+                inline=False
+            )
         await ctx.send(embed=embed)
         return
     
-    result = game_manager.interview_suspect(channel_id, suspect)
+    result = game_manager.interview_suspect(channel_id, suspect, user_id)
     
-    if result['status'] == 'not_found':
+    if result['status'] == 'not_player':
+        embed = discord.Embed(
+            title="❌ Not a Detective",
+            description="Only detectives who joined with `=join` can interview suspects!",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+    elif result['status'] == 'not_started':
+        embed = discord.Embed(
+            title="❌ Investigation Not Started",
+            description="The investigation hasn't started yet! Use `=begin` to start.",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+    elif result['status'] == 'not_found':
+        available_suspects = game_manager.get_available_suspects(channel_id)
         embed = discord.Embed(
             title="❌ Suspect Not Found",
             description=f"'{suspect}' is not a suspect in this case.",
             color=0xFF0000
         )
+        if available_suspects:
+            embed.add_field(
+                name="👥 Available Suspects",
+                value=", ".join(available_suspects),
+                inline=False
+            )
         await ctx.send(embed=embed)
     elif result['status'] == 'already_interviewed':
         suspect_data = result['suspect_info']
@@ -303,6 +501,7 @@ async def show_evidence(ctx):
 async def accuse_suspect(ctx, *, suspect=None):
     """Make final accusation and end the game"""
     channel_id = ctx.channel.id
+    user_id = ctx.author.id
     
     if not game_manager.is_game_active(channel_id):
         embed = discord.Embed(
@@ -314,22 +513,57 @@ async def accuse_suspect(ctx, *, suspect=None):
         return
     
     if not suspect:
+        available_suspects = game_manager.get_available_suspects(channel_id)
         embed = discord.Embed(
             title="❌ Missing Suspect Name",
-            description="Please specify which suspect you're accusing.\nExample: `=accuse Daniel Cross`",
+            description="Please specify which suspect you're accusing.",
+            color=0xFF0000
+        )
+        if available_suspects:
+            embed.add_field(
+                name="👥 Available Suspects",
+                value=", ".join(available_suspects),
+                inline=False
+            )
+            embed.add_field(
+                name="Example",
+                value=f"`=accuse {available_suspects[0]}`",
+                inline=False
+            )
+        await ctx.send(embed=embed)
+        return
+    
+    result = game_manager.make_accusation(channel_id, suspect, user_id)
+    
+    if result['status'] == 'not_player':
+        embed = discord.Embed(
+            title="❌ Not a Detective",
+            description="Only detectives who joined with `=join` can make accusations!",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
         return
-    
-    result = game_manager.make_accusation(channel_id, suspect)
-    
-    if result['status'] == 'invalid_suspect':
+    elif result['status'] == 'not_started':
+        embed = discord.Embed(
+            title="❌ Investigation Not Started",
+            description="The investigation hasn't started yet! Use `=begin` to start.",
+            color=0xFF0000
+        )
+        await ctx.send(embed=embed)
+        return
+    elif result['status'] == 'invalid_suspect':
+        available_suspects = game_manager.get_available_suspects(channel_id)
         embed = discord.Embed(
             title="❌ Invalid Accusation",
             description=f"'{suspect}' is not a valid suspect in this case.",
             color=0xFF0000
         )
+        if available_suspects:
+            embed.add_field(
+                name="👥 Available Suspects",
+                value=", ".join(available_suspects),
+                inline=False
+            )
         await ctx.send(embed=embed)
         return
     
