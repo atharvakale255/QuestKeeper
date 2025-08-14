@@ -1214,7 +1214,13 @@ async def on_command_error(ctx, error):
         await ctx.send(embed=embed)
         print(f"Unhandled error: {error}")
 
+from keep_alive import keep_alive
+
 if __name__ == "__main__":
+    # Start keep-alive server first
+    keep_alive()
+    print("Keep-alive server started")
+    
     # Get bot token from environment variable
     TOKEN = os.getenv("DISCORD_BOT_TOKEN")
     
@@ -1231,7 +1237,3 @@ if __name__ == "__main__":
         print("Please check your DISCORD_BOT_TOKEN environment variable.")
     except Exception as e:
         print(f"ERROR: Failed to start bot: {e}")
-
-from keep_alive import keep_alive
-
-keep_alive()
