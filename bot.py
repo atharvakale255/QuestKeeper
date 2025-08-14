@@ -1231,3 +1231,7 @@ if __name__ == "__main__":
         print("Please check your DISCORD_BOT_TOKEN environment variable.")
     except Exception as e:
         print(f"ERROR: Failed to start bot: {e}")
+
+from keep_alive import keep_alive
+
+keep_alive()
