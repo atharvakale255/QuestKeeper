@@ -9,7 +9,7 @@ from case_loader import CaseLoader
 intents = discord.Intents.default()
 intents.message_content = True
 # Remove the default help command so we can create our own
-bot = commands.Bot(command_prefix='!', intents=intents, help_command=None)
+bot = commands.Bot(command_prefix='=', intents=intents, help_command=None)
 
 # Initialize game components
 case_loader = CaseLoader()
@@ -35,19 +35,19 @@ async def help_command(ctx):
     embed.add_field(
         name="Game Commands",
         value="""
-        `!listcases` - Show all available cases
-        `!startcase <case_name>` - Start a mystery case
-        `!search <location>` - Search a location for clues
-        `!talk <suspect>` - Interview a suspect
-        `!evidence` - View all discovered evidence
-        `!accuse <suspect>` - Make your final accusation
+        `=listcases` - Show all available cases
+        `=startcase <case_name>` - Start a mystery case
+        `=search <location>` - Search a location for clues
+        `=talk <suspect>` - Interview a suspect
+        `=evidence` - View all discovered evidence
+        `=accuse <suspect>` - Make your final accusation
         """,
         inline=False
     )
     
     embed.add_field(
         name="How to Play",
-        value="🔸 Start a case with `!startcase`\n🔸 Gather clues by searching locations\n🔸 Interview suspects for information\n🔸 Work together to solve the mystery\n🔸 Make your accusation when ready!",
+        value="🔸 Start a case with `=startcase`\n🔸 Gather clues by searching locations\n🔸 Interview suspects for information\n🔸 Work together to solve the mystery\n🔸 Make your accusation when ready!",
         inline=False
     )
     
@@ -80,7 +80,7 @@ async def list_cases(ctx):
             inline=False
         )
     
-    embed.set_footer(text="Use !startcase <case_name> to begin investigating!")
+    embed.set_footer(text="Use =startcase <case_name> to begin investigating!")
     await ctx.send(embed=embed)
 
 @bot.command(name='startcase')
@@ -89,7 +89,7 @@ async def start_case(ctx, *, case_name=None):
     if not case_name:
         embed = discord.Embed(
             title="❌ Missing Case Name",
-            description="Please specify which case to start.\nUse `!listcases` to see available options.",
+            description="Please specify which case to start.\nUse `=listcases` to see available options.",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
@@ -99,7 +99,7 @@ async def start_case(ctx, *, case_name=None):
     if case_name not in case_loader.cases:
         embed = discord.Embed(
             title="❌ Case Not Found",
-            description=f"Case '{case_name}' doesn't exist.\nUse `!listcases` to see available cases.",
+            description=f"Case '{case_name}' doesn't exist.\nUse `=listcases` to see available cases.",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
@@ -112,7 +112,7 @@ async def start_case(ctx, *, case_name=None):
     if not success:
         embed = discord.Embed(
             title="⚠️ Game Already Active",
-            description=f"A game is already running in this channel.\nUse `!accuse` to end the current game first.",
+            description=f"A game is already running in this channel.\nUse `=accuse` to end the current game first.",
             color=0xFFA500
         )
         await ctx.send(embed=embed)
@@ -133,7 +133,7 @@ async def start_case(ctx, *, case_name=None):
     
     embed.add_field(
         name="🔍 Available Commands",
-        value="`!search <location>` - Search for clues\n`!talk <suspect>` - Interview suspects\n`!evidence` - Review findings\n`!accuse <suspect>` - Make accusation",
+        value="`=search <location>` - Search for clues\n`=talk <suspect>` - Interview suspects\n`=evidence` - Review findings\n`=accuse <suspect>` - Make accusation",
         inline=False
     )
     
@@ -148,7 +148,7 @@ async def search_location(ctx, *, location=None):
     if not game_manager.is_game_active(channel_id):
         embed = discord.Embed(
             title="❌ No Active Game",
-            description="No murder mystery is currently running in this channel.\nUse `!startcase <case_name>` to begin!",
+            description="No murder mystery is currently running in this channel.\nUse `=startcase <case_name>` to begin!",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
@@ -157,7 +157,7 @@ async def search_location(ctx, *, location=None):
     if not location:
         embed = discord.Embed(
             title="❌ Missing Location",
-            description="Please specify which location to search.\nExample: `!search studio`",
+            description="Please specify which location to search.\nExample: `=search studio`",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
@@ -190,7 +190,7 @@ async def search_location(ctx, *, location=None):
             value=f"{ctx.author.display_name} found this clue for the team!",
             inline=False
         )
-        embed.set_footer(text="Use !evidence to review all discoveries")
+        embed.set_footer(text="Use =evidence to review all discoveries")
         await ctx.send(embed=embed)
 
 @bot.command(name='talk')
@@ -201,7 +201,7 @@ async def talk_to_suspect(ctx, *, suspect=None):
     if not game_manager.is_game_active(channel_id):
         embed = discord.Embed(
             title="❌ No Active Game",
-            description="No murder mystery is currently running in this channel.\nUse `!startcase <case_name>` to begin!",
+            description="No murder mystery is currently running in this channel.\nUse `=startcase <case_name>` to begin!",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
@@ -210,7 +210,7 @@ async def talk_to_suspect(ctx, *, suspect=None):
     if not suspect:
         embed = discord.Embed(
             title="❌ Missing Suspect Name",
-            description="Please specify which suspect to interview.\nExample: `!talk Lucas Ward`",
+            description="Please specify which suspect to interview.\nExample: `=talk Lucas Ward`",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
@@ -248,7 +248,7 @@ async def talk_to_suspect(ctx, *, suspect=None):
         embed.add_field(name="💰 Motive", value=suspect_data['motive'], inline=False)
         embed.add_field(name="😠 Behavior", value=suspect_data['behavior'], inline=False)
         embed.add_field(name="🔍 Evidence Found", value=suspect_data['clue'], inline=False)
-        embed.set_footer(text="Use !evidence to review all discoveries")
+        embed.set_footer(text="Use =evidence to review all discoveries")
         await ctx.send(embed=embed)
 
 @bot.command(name='evidence')
@@ -259,7 +259,7 @@ async def show_evidence(ctx):
     if not game_manager.is_game_active(channel_id):
         embed = discord.Embed(
             title="❌ No Active Game",
-            description="No murder mystery is currently running in this channel.\nUse `!startcase <case_name>` to begin!",
+            description="No murder mystery is currently running in this channel.\nUse `=startcase <case_name>` to begin!",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
@@ -270,7 +270,7 @@ async def show_evidence(ctx):
     if not evidence['clues_found'] and not evidence['suspects_interviewed']:
         embed = discord.Embed(
             title="📝 Evidence Log - Empty",
-            description="No evidence has been discovered yet.\nStart investigating with `!search` and `!talk` commands!",
+            description="No evidence has been discovered yet.\nStart investigating with `=search` and `=talk` commands!",
             color=0x808080
         )
         await ctx.send(embed=embed)
@@ -307,7 +307,7 @@ async def accuse_suspect(ctx, *, suspect=None):
     if not game_manager.is_game_active(channel_id):
         embed = discord.Embed(
             title="❌ No Active Game",
-            description="No murder mystery is currently running in this channel.\nUse `!startcase <case_name>` to begin!",
+            description="No murder mystery is currently running in this channel.\nUse `=startcase <case_name>` to begin!",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
@@ -316,7 +316,7 @@ async def accuse_suspect(ctx, *, suspect=None):
     if not suspect:
         embed = discord.Embed(
             title="❌ Missing Suspect Name",
-            description="Please specify which suspect you're accusing.\nExample: `!accuse Daniel Cross`",
+            description="Please specify which suspect you're accusing.\nExample: `=accuse Daniel Cross`",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
@@ -371,7 +371,7 @@ async def accuse_suspect(ctx, *, suspect=None):
     
     embed.add_field(
         name="🔄 Play Again",
-        value="Use `!listcases` to see available mysteries and `!startcase` to begin a new investigation!",
+        value="Use `=listcases` to see available mysteries and `=startcase` to begin a new investigation!",
         inline=False
     )
     
@@ -383,14 +383,14 @@ async def on_command_error(ctx, error):
     if isinstance(error, commands.CommandNotFound):
         embed = discord.Embed(
             title="❓ Unknown Command",
-            description="That command doesn't exist. Use `!help` to see all available commands.",
+            description="That command doesn't exist. Use `=help` to see all available commands.",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
     elif isinstance(error, commands.MissingRequiredArgument):
         embed = discord.Embed(
             title="❌ Missing Information",
-            description=f"You're missing some required information for this command. Use `!help` for guidance.",
+            description=f"You're missing some required information for this command. Use `=help` for guidance.",
             color=0xFF0000
         )
         await ctx.send(embed=embed)
